@@ -53,8 +53,7 @@ The parent folder `2D_imaging_algorithm` may have the files distributed as shown
 5. **Number of iterations:** Set `params.niter`. For BIM variants, this can be &le; 20; for CSI variants, it needs to be &ge; 500. CSI variants converges much slowly that BIM variants and therefore takes a bit more time.
 
 
-# Dataset generation (Also compile in Kaggle)
-
+It is to be noted that the combination ns+eba is essentially the EBIM algorithm [1] we have proposed before. It was later realized that the supposed gain is only visible at much higher contrasts that may not be biologically or physically relevant. Therefore, as the next step, instead of using a full scattering tensor (not applicable in 3D), we are using the EBA preconditioner [R1] to speed up computation without compromising accuracy.
 
 # Variables inside the dataset
 
@@ -91,24 +90,20 @@ Some of the variables are redundance and will be removed in next versions. The t
 `an`           : The 'Richmonds Radius', needed to construct the discretized Green's function tensors for the MoM solvers in the both forward and inverse problems. 
 `ant_coord`    : The coordinates of the antennas in the circular assembly. Helps construct `params.rec_coord` to create the inverse domain Green's functions
 
-
-                  
-
+               
 # Example of reconstructed contrasts as images
 
+Below are some examples of different images under different algorithms.  `Shepplogan_32_SNR100` has been used as the dataset as it has the highest number of data, highest SNR and the inverse problem is best defined. 
 
+<img width="3116" height="1427" alt="images" src="https://github.com/user-attachments/assets/788622f7-182b-460b-8866-c9c690baaa36" />
 
-Each file holds the data at several frequencies. The variables used by the algorithms are:
-
-- `params`: frequencies (`params.f_array`), background permittivity at each frequency (`params.epsc_b`), the inversion grid (`params.N`, `params.x_nE`, `params.y_nE`) and the antenna positions (`params.ant_coord`)
-- `fields.E_ref_o`: incident field on the inversion grid, for each frequency and source
-- `Ez_m`: measured (noisy) scattered field, one row per frequency
-- `contrast_true`: the true contrast at each frequency, for comparison with the reconstructions
+As the frequency goes up, the computational requirement goes up to reach the best solutions. For example, up to 800 MHz, the ns with eba was sufficient for accurate convergent solutions. At 1200 MHz, BIM shows traces of divergence (see the artifacts). At 1400 MHz, DBIM break apart with ns+eba, and either lu, or gmres+eba with params.state_niter_max>>1 is reeded to reach stability. The reader is encouraged to explore different regularization, forward solvers, eba preconditioning and Krylov vectors (i.e., state_niter_max) as variables to get further insights.
 
 
 # Please cite our following papers if you find the codes and datasets useful:
-1. TBA
-2. TBA
-3. TBA
+[1] M. S. Islam, M. Asiful Islam and A. Kiourti, "Improved Microwave Imaging With the Extended Born Iterative Method," in IEEE Transactions on Antennas and Propagation, vol. 74, no. 1, pp.    848-858, Jan. 2026, doi: 10.1109/TAP.2025.3620041.
+[2] TBA
+[2] TBA
 
 # References for supplimentary studies
+[R1]
