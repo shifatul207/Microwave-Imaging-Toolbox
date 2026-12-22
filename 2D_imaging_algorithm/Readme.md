@@ -47,7 +47,7 @@ The parent folder `2D_imaging_algorithm` may have the files distributed as shown
 
 # Controlling different variables
 
-1. **The operating frequency:** change `f_array_idx_max`: A value of 1 (minimum) would correspond 100 MHz and 16 (maximum) would correspond 1600 MHz frequencies. For single frequency imaging, this is the working frequency. From frequency hopping, the imaging always starts from 100 MHz and gradually updates to `f_array_idx_max`
+1. **The operating frequency:** change `f_idx_max`: A value of 1 (minimum) would correspond 100 MHz and 16 (maximum) would correspond 1600 MHz frequencies. For single frequency imaging, this is the working frequency. From frequency hopping, the imaging always starts from 100 MHz and gradually updates to `f_idx_max`
 2. **The forward solver:** The forward solvers are needed for the Born Iterative Method (BIM) variants, namely BIM, DBIM and VBIM.<br>
    There are three options: a) `lu`, b) `ns` c) `gmres`
    - `lu` solves the forward problem in an exact sense, which gives the best possibility for algorithmic convergence, but requires matrix inversion, so computationally worst, and not applicable for 3D imaging problems (see the 3D_imaging_algorithm section)
@@ -83,7 +83,7 @@ It is to be noted that the combination ns+eba is essentially the EBIM algorithm 
 
 Some of the variables are not needed and will be removed in next versions. The texts below only describe the useful ones
 
-- `f_array`: 1 &times; n_f; A list of the working frequencies, required for `params.f` based on the choice of `f_array_idx_max`
+- `f_array`: 1 &times; n_f; A list of the working frequencies, required for `params.f` based on the choice of `f_idx_max`
 - `epsc_b`: 1 &times; n_f; A list of the complex dielectric constant of the background reference medium, which is needed to define the contrasts, the Greens function and the passivity assumptions
 - `epsc_obj`: n_f &times; 6; A list of the dispersive complex dielectric constant of the SheppLogan phantoms, which has 6 different regions. These are defined by the Debye dispersion relation with a reference starting frequency of 100 MHz
 - `f`: The chosen frequency data from `f_array`, needed to run both the single frequency and hopping algorithms
