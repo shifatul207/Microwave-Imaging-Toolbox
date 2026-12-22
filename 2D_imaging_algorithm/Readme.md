@@ -30,9 +30,8 @@ The main driver file is `Test_algorithms_2D.m`. Before running the code, please 
 2. Inside the folder, create a subfolder named `synthetic_datasets_2D`.
 3. Download the desired (if not all) directories from Kaggle which is listed above. Save the zip files inside this folder.
    
-## Once unzipped, it is likely that there will be another folder inside with the same name ( `Shepplogan_xx_SNRyy` etc). You will need to remove the duplicate directory (or edit the `Test_algorithms_2D.m` to point to the files, which is not recommended)
 
-## After duplicate folder removal, make sure that the folders point to the datafile as follows:
+## Make sure that that unzipped files not have have duplicate folders inside. Specifically, make sure that the folders point to the datafile as follows:
 
 ### 2D_imaging_algorithm\synthetic_datasets_2D\Shepplogan_xx_SNRyy\MW_CS_shepplogan.mat
 
