@@ -84,7 +84,7 @@ pad_k = pad(kp);
 px = (-(Nx-1):(Nx-1)).' * dx;
 py = (-(Ny-1):(Ny-1))   * dx;
 
-%% measurements: c = transmitter src_idx(c) (pairs i < j, i in the outer loop), receiver rec(c,:)
+%% transmitter receiver in the reciprocity mode
 [ru, ~, ir] = unique(rec, 'rows');
 n_rec = size(ru, 1);
 src_idx = zeros(M,1);  c = 1;
