@@ -18,11 +18,42 @@ The link currently contains the following directories
 | `Shepplogan_16_SNR40` | 16 | 40 dB |
 | `Shepplogan_32_SNR100` | 32 | 100 dB |
 
-
-## Contents
-
+Inside each directory, there is only one file with filename `MW_CS_shepplogan.mat` which contains the dataset for imaging
 
 
+# How to run the imaging algorithm
+The main driver file is `Test_algorithms_2D.m`. Before running the code, please follow the instructions below to set up the working environment:
+
+1. First, download this repository (i.e., `2D_imaging_algorithm`) and extract the files
+2. Inside the folder, create a subfolder named `synthetic_datasets_2D`.
+3. Download the desired (if not all) directories from Kaggle which is listed above. Save the zip files inside this folder.
+4. Once unzipped, it is likely that there will be another folder inside with the same name ( `Shepplogan_xx_SNRyy` etc). You will need to remove the duplicate directory (or edit the `Test_algorithms_2D.m` to point to the files, which is not recommended)
+
+## After duplicate folder removal, make sure that the folders point to the datafile as follows:
+### 2D_imaging_algorithm\synthetic_datasets_2D\Shepplogan_xx_SNRyy\MW_CS_shepplogan.mat
+
+The parent folder `2D_imaging_algorithm` may have the files distributed as shown below
+   
+<img width="2825" height="1589" alt="folders" src="https://github.com/user-attachments/assets/2d124937-19d4-4146-8eaa-a18e95ccd2da" />
+
+5. Open `Test_algorithms_2D.m` in Matlab. The codes were run and tested with version 2025b.
+6. There are three blocks of codes (marked as 01, 02, 03). 01 does the single frequency imaging, 02 does frequency hopping with single frequencies 03 does frequency hopping with a set of freqeuncy groups.
+
+## Comment and uncomment different blocks, and run one algorithm at a time to see the reconstrued images!
+
+# Controlling different variables
+1. **The operating frequency:** change `f_array_idx_max`: A value of 1 (minimum) would correspond 100 MHz and 16 (maximum) would correspond 1600 MHz frequencies. For single frequency imaging, this is the working frequency. From frequency hopping, the imaging always starts from 100 MHz and gradually updates to  `f_array_idx_max`
+2.  **The forward solver:** The forward solvers are needed for the Born Iterative Method (BIM) variants, namely BIM, DBIM and VBIM.
+    There are three options: a) `lu`, b) `ns` c) `gmres`
+   `lu` solves the forward problem in an exact sens, which gives the best possibility for algorithmic convergence, but requires matrix inversion, so computationally worst, and not applicable for 3D imaging problems (see the 3D_imaging_algorithm section)
+   `ns` performs a one step Neumann series expansion uisng FFT-based matrix multiplication. This is the cheapest inexact solution, but also the most inaccurate. The algorithm blows up at higher frequencies (>700 MHz etc)
+   `gmres`performs the gmres algorithm, which can be made both exact or inexact by choosing a small/large number of Krylov vectors ( defined by `params.state_niter_max`). The inexact solution is the fastest, somewhat better than `ns`, the exact solution is the most accurate, but becomes linearly expensive in computation.
+3. **Preconditioning:** When the forward solver is ns or gmres, the inexact solution can be further refined with a cheap preconditioning step using the extended Born approximation (eba). `params.eba= true` enables the eba. Both ns and gmres converge somewhat better in the presence of eba preconditioning, allowing for a faster algorithmic solution for the BIM variants.
+4. **Regularization:** For the BIM variants, change `params.gamma_rel= 1e-3`. For CSI variants, they may be set to zero. A high regularization will result in fast, smooth, convergent solution with less accurate images. A low regularization will result in sharp, accurate images at the risk of oscillatory convergnece behaviour, probably even diverging
+5. **Number of iterations:** Set `params.niter`. For BIM variants, this can be &le; 20; for CSI variants, it needs to be &ge; 500. CSI variants converges much slowly that BIM variants and therefore takes a bit more time.
+
+
+   
 
 Each file holds the data at several frequencies. The variables used by the algorithms are:
 
@@ -31,33 +62,8 @@ Each file holds the data at several frequencies. The variables used by the algor
 - `Ez_m`: measured (noisy) scattered field, one row per frequency
 - `contrast_true`: the true contrast at each frequency, for comparison with the reconstructions
 
-## Download
 
-1. Open the Kaggle link above and go to the **Data** section.
-2. Download the case folder you need, e.g. `Shepplogan_32_SNR100`, or click **Download** to get all three.
-3. Put the case folder in this folder, so that the file sits at
-
-   ```
-   2D_imaging_algorithm/synthetic_dataset_2D/Shepplogan_32_SNR100/MW_CS_shepplogan.mat
-   ```
-
-On Kaggle each case folder contains a second folder with the same name. If your download has the folder twice (`Shepplogan_32_SNR100/Shepplogan_32_SNR100/MW_CS_shepplogan.mat`), copy only the inner folder here.
-
-## Loading in MATLAB
-
-Run from the `2D_imaging_algorithm` folder:
-
-```matlab
-f_idx = 16;                                   % which frequency to use
-foldername = fullfile('synthetic_dataset_2D', 'Shepplogan_32_SNR100');
-load(fullfile(foldername, 'MW_CS_shepplogan.mat'));
-
-params_all = params;  fields_all = fields;
-params.f        = params_all.f_array(f_idx);
-params.eb       = squeeze(params_all.epsc_b(f_idx));
-fields.E_ref_o  = squeeze(fields_all.E_ref_o(f_idx,:,:));
-fields.E_s      = Ez_m(f_idx,:);
-% the algorithms also need the receiver positions in params.rec_coord
-```
-
-`fullfile` builds the path with the right separator on Windows, macOS and Linux.
+# Please cite our following papers if you find the codes and datasets useful:
+1. TBA
+2. TBA
+3. TBA
