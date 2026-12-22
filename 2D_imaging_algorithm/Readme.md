@@ -40,10 +40,14 @@ The parent folder `2D_imaging_algorithm` may have the files distributed as shown
 <img width="2825" height="1589" alt="folders" src="https://github.com/user-attachments/assets/2d124937-19d4-4146-8eaa-a18e95ccd2da" />
 
 4. Open `Test_algorithms_2D.m` in Matlab. The codes were run and tested with version 2025b.
-5. There are three blocks of codes (marked as 01, 02, 03). 01 does the single frequency imaging, 02 does frequency hopping with single frequencies, and 03 does frequency hopping with a set of frequency groups.
+5. Run the code
 
+# Use different algorithms and modes
 
-## Comment and uncomment different blocks, and run one algorithm at a time to see the reconstrued images!
+1. **Choice of algorithm:** Set `alg_idx` to choose from BIM, DBIM, VBIM, CSI and MRCSI algorithms
+2. **Choice of modes**: There are three modes a) `singlefreq`, b) `hopping`, c) `group`. Set true to activate each mode
+3. Play around!
+
 
 # Controlling different variables
 
