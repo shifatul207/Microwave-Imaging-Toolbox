@@ -3,6 +3,8 @@
 1. This repository contains the codes, the main driver files and the Kaggle link for the datasets to explore synthetic 2D microwave imaging algorithms
 2. The dataset consists of the Shepp-Logan phantoms illuminated at different frequencies (`f`) with a variable number of sources (n<sub>src</sub>) to get a set of scattered electric (e-field) data
 
+### Currently, the two major variants: Born Iterative (BIM) [R1-R4] variants and Contrast Source Inversion (CSI) [R5] frameworks are uploaded
+
 # Synthetic 2D dataset (Shepp-Logan phantom, TM)
 
 The link for the data files in Kaggle is below; the dataset may be augmented with more diverse sets:
@@ -40,12 +42,13 @@ The parent folder `2D_imaging_algorithm` may have the files distributed as shown
 5. Open `Test_algorithms_2D.m` in Matlab. The codes were run and tested with version 2025b.
 6. There are three blocks of codes (marked as 01, 02, 03). 01 does the single frequency imaging, 02 does frequency hopping with single frequencies, and 03 does frequency hopping with a set of frequency groups.
 
+
 ## Comment and uncomment different blocks, and run one algorithm at a time to see the reconstrued images!
 
 # Controlling different variables
 
 1. **The operating frequency:** change `f_array_idx_max`: A value of 1 (minimum) would correspond 100 MHz and 16 (maximum) would correspond 1600 MHz frequencies. For single frequency imaging, this is the working frequency. From frequency hopping, the imaging always starts from 100 MHz and gradually updates to `f_array_idx_max`
-2. **The forward solver:** The forward solvers are needed for the Born Iterative Method (BIM) variants, namely BIM [R1], DBIM [R2,R3] and VBIM [R4].<br>
+2. **The forward solver:** The forward solvers are needed for the Born Iterative Method (BIM) variants, namely BIM, DBIM and VBIM.<br>
    There are three options: a) `lu`, b) `ns` c) `gmres`
    - `lu` solves the forward problem in an exact sense, which gives the best possibility for algorithmic convergence, but requires matrix inversion, so computationally worst, and not applicable for 3D imaging problems (see the 3D_imaging_algorithm section)
    - `ns` performs a one step Neumann series expansion using FFT-based matrix multiplication. This is the cheapest inexact solution, but also the most inaccurate. The algorithm blows up at higher frequencies (>700 MHz etc)
@@ -55,7 +58,7 @@ The parent folder `2D_imaging_algorithm` may have the files distributed as shown
 5. **Number of iterations:** Set `params.niter`. For BIM variants, this can be &le; 20; for CSI variants, it needs to be &ge; 500. CSI variants converges much slowly that BIM variants and therefore takes a bit more time.
 
 
-It is to be noted that the combination ns+eba is essentially the EBIM algorithm [1] we have proposed before. It was later realized that the supposed gain is only visible at much higher contrasts that may not be biologically or physically relevant. Therefore, as the next step, instead of using a full scattering tensor (not applicable in 3D), we are using the EBA preconditioner [R5] to speed up computation without compromising accuracy.
+It is to be noted that the combination ns+eba is essentially the EBIM algorithm [1] we have proposed before. It was later realized that the supposed gain is only visible at much higher contrasts that may not be biologically or physically relevant. Therefore, as the next step, instead of using a full scattering tensor (not applicable in 3D), we are using the EBA preconditioner [R6] to speed up computation without compromising accuracy.
 
 # Variables inside the dataset
 
@@ -120,4 +123,6 @@ As the frequency goes up, the computational requirement goes up to reach the bes
 
 [R4] Zaiping, Nie, et al. "Variational Born iteration method and its applications to hybrid inversion." IEEE transactions on geoscience and remote senseing 38.4 (2000): 1709-1715.
 
-[R5] Gao, Guozhong, and Carlos Torres-Verdin. "High-order generalized extended Born approximation for electromagnetic scattering." IEEE Transactions on Antennas and propagation 54.4 (2006): 1243-1256.
+[R5] Abubakar, Aria, Peter M. Van den Berg, and Jordi J. Mallorqui. "Imaging of biomedical data using a multiplicative regularized contrast source inversion method." IEEE Transactions on Microwave Theory and Techniques       50.7 (2002): 1761-1771.
+
+[R6] Gao, Guozhong, and Carlos Torres-Verdin. "High-order generalized extended Born approximation for electromagnetic scattering." IEEE Transactions on Antennas and propagation 54.4 (2006): 1243-1256.
