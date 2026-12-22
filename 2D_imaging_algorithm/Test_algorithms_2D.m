@@ -10,7 +10,7 @@ load([foldername '\' filename]);
 
 %% define the frequency of operation (single) / the maximum hopping frequency
 
-f_idx_max= 16; %________________________________ minimum 1 maximum 16, dafault 8
+f_idx_max= 10; %________________________________ minimum 1 maximum 16, dafault 10
 
 chi_true= reshape(contrast_true(f_idx_max,:,:), [], 1);
 
@@ -32,9 +32,9 @@ alg_list= {'BIM'; %1
 alg = alg_list{alg_idx};
 
 %% choice of modes, single, multiple of groups
-singlefreq= false; %_____________________________________________ for single freqeuncy algorithms, default only singlefrequency
+singlefreq= true; %_____________________________________________ for single freqeuncy algorithms, default 
 hopping= true; %_________________________________________________ for single frequency hopping
-group= false; %_____________________________________________________for grouped frequecny hopping
+group= true; %_____________________________________________________ for grouped frequecny hopping
 
 %% loading params for imaging algorithms, set params_BIM and params_CSI separately
 params_BIM=params;
@@ -99,7 +99,7 @@ if hopping
     plot_contrast([alg ' hopping'], chi_true,contrast_alg,params_run);
 end
 
-%% 03: grouped frequency hopping, groups of group_size frequencies up to f_array(f_array_idx_max)
+%% 03: grouped frequency hopping, groups of group_size frequencies up to f_array(f_idx_max)
 if group
     hop_step= 1;      % how far the lowest frequency moves up between groups
     group_size= 2;    % frequencies inverted together in each group
