@@ -4,9 +4,9 @@ clear, close all
 %% load the dataset
 f_array_idx_max= 16; % the working frequency for single freuqency algorithm
 
-foldername= 'synthetic_datasets\Shepplogan_32_SNR100'; % high fidelity images, but there are two other folders 
-% foldername= 'synthetic_datasets\Shepplogan_12_SNR40'; 
-% foldername= 'synthetic_datasets\Shepplogan_16_SNR40'; 
+foldername= 'synthetic_datasets_2D\Shepplogan_32_SNR100'; % high fidelity images, but there are two other folders 
+% foldername= 'synthetic_datasets_2D\Shepplogan_12_SNR40'; 
+% foldername= 'synthetic_datasets_2D\Shepplogan_16_SNR40'; 
 filename= 'MW_CS_shepplogan.mat';
 
 load([foldername '\' filename]);
