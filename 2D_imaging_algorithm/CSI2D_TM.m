@@ -79,7 +79,7 @@ Gii = -G2D(kb, 0, an);                        % self term = diagonal of GS
 GDu = -G2D(kb, hypot(ru(:,1) - x_nE(kp).', ru(:,2) - y_nE(kp).'), an);   % n_rec x nk
 GD  = GDu(ir, :);                                                         % M x nk
 
-%% measurements: c = transmitter src_idx(c) (pairs i < j, i in the outer loop), receiver rec(c,:)
+%% transmitter receiver in the reciprocity mode
 src_idx = zeros(M,1);  c = 1;
 for i = 1:n_src
     for j = i+1:n_src
