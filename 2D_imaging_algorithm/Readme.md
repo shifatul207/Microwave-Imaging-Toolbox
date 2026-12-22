@@ -64,20 +64,33 @@ The parent folder `2D_imaging_algorithm` may have the files distributed as shown
                   nsrc is the number of sources (`={12,16,32}`)
 `Ez_m_clean`   : n_f &times; M; is the complex-valued scattered field vector at each frequency. These are data that are not corrupted by noise
                   The data are extracted using the multiillumination approach (when one source transmits and all other sources receive fields), and then using the reciprocity formulation,                    M = n<sub>src</sub>(n<sub>src</sub> &minus; 1)/2 unique scattered fields are extracted
-`Ez_m`   : n_f &times; M; is the complex-valued noisy scattered field vector at each frequency.
-`fields` : A structure with only one field (key)
-         `E_ref_o` : n_f &times; N<sup>2</sup> &times; n<sub>src</sub>;  is the background reference field for each sources. This is typically known as apriori through appropriate                                  simulations, and are needed to initiate several iterative imaging algorithms such as the BIM variants
-`fields` : A structure with the following keys 
-         `x_nE`    :  N<sup>2</sup> &times; 1; are the x coordinates of the reconstruction pixels.  
-         `y_nE`    :  N<sup>2</sup> &times; 1; are the y coordinates of the reconstruction pixels.  
-         `profile` :  The true dielectric distribution of the SheppLogan phantoms; this variable is auxiliary and will be removed in the later editions
-`sources`: A structure with the following keys 
-         `src_rad` : 0.125 meters; the phantoms are surrouned with a set of sources in circular assembly, and the radius of the assembly is defined by this variable. Also useful for                               masking the imaging domain (`params.masking`), which suppresses the singularity residuals from the source neighborhood.
-         `n_src`   :  n<sub>src</sub> is the number of sources.
+`Ez_m`         : n_f &times; M; is the complex-valued noisy scattered field vector at each frequency.
+`fields`       : A structure with only one field (key)
+               `E_ref_o` : n_f &times; N<sup>2</sup> &times; n<sub>src</sub>;  is the background reference field for each sources. This is typically known as apriori through appropriate                                  simulations, and are needed to initiate several iterative imaging algorithms such as the BIM variants
+`geometry`    : A structure with the following keys 
+               `x_nE`    :  N<sup>2</sup> &times; 1; are the x coordinates of the reconstruction pixels.  
+               `y_nE`    :  N<sup>2</sup> &times; 1; are the y coordinates of the reconstruction pixels.  
+               `profile` :  The true dielectric distribution of the SheppLogan phantoms; this variable is auxiliary and will be removed in the later editions
+`sources`      : A structure with the following keys 
+               `src_rad` : 0.125 meters; the phantoms are surrouned with a set of sources in circular assembly, and the radius of the assembly is defined by this variable. Also useful for                               masking the imaging domain (`params.masking`), which suppresses the singularity residuals from the source neighborhood.
+               `n_src`   :  n<sub>src</sub> is the number of sources.
 
 ## `params` : A set of parameters that are needed for the algorithms and some variables that helped troubleshot data generation
-         
- 
+
+Some of the variables are redundance and will be removed in next versions. The texts below only describe the useful ones
+
+`f_array`      : 1 &times; n_f; A list of the working frequencies, required for `params.f` based on the choice of `f_array_idx_max`
+`epsc_b`       : 1 &times; n_f; A list of the complex dielectric constant of the background reference medium, which is needed to define the contrasts, the Greens function and the passivity                   assumptions
+`epsc_obj`     : n_f &times; 6; A list of the dispersive complex dielectric constant of the SheppLogan phantoms, which has 6 different regions. These are defined by the Deby dispersion                        relation with a reference starting frequency of 100 MHz
+`f`            : The chosen frequency data from `f_array`, needed to run both the single frequency and hopping algorithms
+`eb`           : The chosen background reference for the frequency `f`
+`masking`      : N<sup>2</sup> &times; 1; suppresses the neighborhood of the sources assuming there is not contrast there. This helps the algorithms to be robust to numerical errors from                      the singularities near the sources
+`x_nE, y_nE`   : The imaging inversion grid (see `geometry` above)
+`N`            : =80 is the discretized number of pixels along x and y axes, respectively
+`N_fwd`        : =200 is the discretized number of pixels to solve for the forward problem; the forward and inverse problems are considering separate grid spacings to alleviate possible                      inverse crimes
+`an`           : The 'Richmonds Radius', needed to construct the discretized Green's function tensors for the MoM solvers in the both forward and inverse problems. 
+`ant_coord`    : The coordinates of the antennas in the circular assembly. Helps construct `params.rec_coord` to create the inverse domain Green's functions
+
 
                   
 
