@@ -10,9 +10,9 @@ load([foldername '\' filename]);
 
 %% define the frequency of operation (single) / the maximum hopping frequency
 
-f_array_idx_max= 16; %________________________________ minimum 1 maximum 16, dafault 8
+f_idx_max= 16; %________________________________ minimum 1 maximum 16, dafault 8
 
-chi_true= reshape(contrast_true(f_array_idx_max,:,:), [], 1);
+chi_true= reshape(contrast_true(f_idx_max,:,:), [], 1);
 
 %% load the frequencies and the parameters from the dataset
 params.rec_coord= get_rec_coord(params.ant_coord); % Get the receiver coordinates
@@ -62,7 +62,7 @@ end
 
 %% 01: apply single frequency algorithm
 if singlefreq
-    f_idx= f_array_idx_max;
+    f_idx= f_idx_max;
 
     params_run= params_alg;
     params_run.f= params.f_array(f_idx);
@@ -81,7 +81,7 @@ end
 %% 02: frequency hopping with single frequencies, from f_array(1) up to f_array(f_array_idx_max)
 if hopping
     x_0= zeros(params.N^2,1);
-    for f_idx= 1:f_array_idx_max
+    for f_idx= 1:f_idx_max
         params_run= params_alg;
         params_run.f= params.f_array(f_idx);
         params_run.eb= squeeze(params.epsc_b(f_idx));
@@ -104,7 +104,7 @@ if group
     hop_step= 1;      % how far the lowest frequency moves up between groups
     group_size= 2;    % frequencies inverted together in each group
 
-    starts= 1:hop_step:f_array_idx_max-group_size+1;
+    starts= 1:hop_step:f_idx_max-group_size+1;
     x_0= zeros(params.N^2,1);
     for g= 1:numel(starts)
         idx= starts(g):starts(g)+group_size-1;
