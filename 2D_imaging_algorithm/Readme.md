@@ -2,8 +2,8 @@
 
 # Overview
 
-1. This repository contains the codes, the main driver files and the Kaggle link for the datasets to explore syntetic 2D microwave imaging algorithms
-2. The dataset consists of the Shepp-Logan phantoms illuminated at different frequencies (`f`) with a variable number of sources (n<sub>src</sub>) to get a set of to get a set of scattered electric (e-field) data
+1. This repository contains the codes, the main driver files and the Kaggle link for the datasets to explore synthetic 2D microwave imaging algorithms
+2. The dataset consists of the Shepp-Logan phantoms illuminated at different frequencies (`f`) with a variable number of sources (n<sub>src</sub>) to get a set of scattered electric (e-field) data
 
 # Synthetic 2D dataset (Shepp-Logan phantom, TM)
 
@@ -40,7 +40,7 @@ The parent folder `2D_imaging_algorithm` may have the files distributed as shown
 <img width="2825" height="1589" alt="folders" src="https://github.com/user-attachments/assets/2d124937-19d4-4146-8eaa-a18e95ccd2da" />
 
 5. Open `Test_algorithms_2D.m` in Matlab. The codes were run and tested with version 2025b.
-6. There are three blocks of codes (marked as 01, 02, 03). 01 does the single frequency imaging, 02 does frequency hopping with single frequencies, and 03 does frequency hopping with a set of freqeuncy groups.
+6. There are three blocks of codes (marked as 01, 02, 03). 01 does the single frequency imaging, 02 does frequency hopping with single frequencies, and 03 does frequency hopping with a set of frequency groups.
 
 ## Comment and uncomment different blocks, and run one algorithm at a time to see the reconstrued images!
 
@@ -49,11 +49,11 @@ The parent folder `2D_imaging_algorithm` may have the files distributed as shown
 1. **The operating frequency:** change `f_array_idx_max`: A value of 1 (minimum) would correspond 100 MHz and 16 (maximum) would correspond 1600 MHz frequencies. For single frequency imaging, this is the working frequency. From frequency hopping, the imaging always starts from 100 MHz and gradually updates to `f_array_idx_max`
 2. **The forward solver:** The forward solvers are needed for the Born Iterative Method (BIM) variants, namely BIM [R1], DBIM [R2,R3] and VBIM [R4].<br>
    There are three options: a) `lu`, b) `ns` c) `gmres`
-   - `lu` solves the forward problem in an exact sens, which gives the best possibility for algorithmic convergence, but requires matrix inversion, so computationally worst, and not applicable for 3D imaging problems (see the 3D_imaging_algorithm section)
-   - `ns` performs a one step Neumann series expansion uisng FFT-based matrix multiplication. This is the cheapest inexact solution, but also the most inaccurate. The algorithm blows up at higher frequencies (>700 MHz etc)
+   - `lu` solves the forward problem in an exact sense, which gives the best possibility for algorithmic convergence, but requires matrix inversion, so computationally worst, and not applicable for 3D imaging problems (see the 3D_imaging_algorithm section)
+   - `ns` performs a one step Neumann series expansion using FFT-based matrix multiplication. This is the cheapest inexact solution, but also the most inaccurate. The algorithm blows up at higher frequencies (>700 MHz etc)
    - `gmres` performs the gmres algorithm, which can be made both exact or inexact by choosing a small/large number of Krylov vectors ( defined by `params.state_niter_max`). The inexact solution is the fastest, somewhat better than `ns`, the exact solution is the most accurate, but becomes linearly expensive in computation.
 3. **Preconditioning:** When the forward solver is ns or gmres, the inexact solution can be further refined with a cheap preconditioning step using the extended Born approximation (eba). `params.eba= true` enables the eba. Both ns and gmres converge somewhat better in the presence of eba preconditioning, allowing for a faster algorithmic solution for the BIM variants.
-4. **Regularization:** For the BIM variants, change `params.gamma_rel= 1e-3`. For CSI variants, they may be set to zero. A high regularization will result in fast, smooth, convergent solution with less accurate images. A low regularization will result in sharp, accurate images at the risk of oscillatory convergnece behaviour, probably even diverging
+4. **Regularization:** For the BIM variants, change `params.gamma_rel= 1e-3`. For CSI variants, they may be set to zero. A high regularization will result in fast, smooth, convergent solution with less accurate images. A low regularization will result in sharp, accurate images at the risk of oscillatory convergence behaviour, probably even diverging
 5. **Number of iterations:** Set `params.niter`. For BIM variants, this can be &le; 20; for CSI variants, it needs to be &ge; 500. CSI variants converges much slowly that BIM variants and therefore takes a bit more time.
 
 
@@ -75,16 +75,16 @@ It is to be noted that the combination ns+eba is essentially the EBIM algorithm 
   - `y_nE`: N<sup>2</sup> &times; 1; are the y coordinates of the reconstruction pixels.
   - `profile`: The true dielectric distribution of the SheppLogan phantoms; this variable is auxiliary and will be removed in the later editions
 - `sources`: A structure with the following keys
-  - `src_rad`: 0.125 meters; the phantoms are surrouned with a set of sources in circular assembly, and the radius of the assembly is defined by this variable. Also useful for masking the imaging domain (`params.masking`), which suppresses the singularity residuals from the source neighborhood.
+  - `src_rad`: 0.125 meters; the phantoms are surrounded with a set of sources in circular assembly, and the radius of the assembly is defined by this variable. Also useful for masking the imaging domain (`params.masking`), which suppresses the singularity residuals from the source neighborhood.
   - `n_src`: n<sub>src</sub> is the number of sources.
 
 ## `params` : A set of parameters that are needed for the algorithms and some variables that helped troubleshot data generation
 
-Some of the variables are redundance and will be removed in next versions. The texts below only describe the useful ones
+Some of the variables are not needed and will be removed in next versions. The texts below only describe the useful ones
 
 - `f_array`: 1 &times; n_f; A list of the working frequencies, required for `params.f` based on the choice of `f_array_idx_max`
 - `epsc_b`: 1 &times; n_f; A list of the complex dielectric constant of the background reference medium, which is needed to define the contrasts, the Greens function and the passivity assumptions
-- `epsc_obj`: n_f &times; 6; A list of the dispersive complex dielectric constant of the SheppLogan phantoms, which has 6 different regions. These are defined by the Deby dispersion relation with a reference starting frequency of 100 MHz
+- `epsc_obj`: n_f &times; 6; A list of the dispersive complex dielectric constant of the SheppLogan phantoms, which has 6 different regions. These are defined by the Debye dispersion relation with a reference starting frequency of 100 MHz
 - `f`: The chosen frequency data from `f_array`, needed to run both the single frequency and hopping algorithms
 - `eb`: The chosen background reference for the frequency `f`
 - `masking`: N<sup>2</sup> &times; 1; suppresses the neighborhood of the sources assuming there is not contrast there. This helps the algorithms to be robust to numerical errors from the singularities near the sources
@@ -110,9 +110,9 @@ As the frequency goes up, the computational requirement goes up to reach the bes
 
 [2] TBA
 
-[2] TBA
+[3] TBA
 
-# References for supplimentary studies
+# References for supplementary studies
 
 [R1] Wang, Y. M., and Weng Cho Chew. "An iterative solution of the two‐dimensional electromagnetic inverse scattering problem." International journal of imaging systems and technology 1.1 (1989): 100-108.
 
@@ -120,6 +120,6 @@ As the frequency goes up, the computational requirement goes up to reach the bes
 
 [R3] Guo, Lei, et al. "Calibrated frequency-division distorted born iterative tomography for real-life head imaging." IEEE Transactions on Medical Imaging 41.5 (2021): 1087-1103.
 
-[R4] Zaiping, Nie, et al. "Variational Born iteration method and its applications to hybrid inversion." IEEE transactions on geoscience and remote sensing 38.4 (2000): 1709-1715.
+[R4] Zaiping, Nie, et al. "Variational Born iteration method and its applications to hybrid inversion." IEEE transactions on geoscience and remote senseing 38.4 (2000): 1709-1715.
 
 [R5] Gao, Guozhong, and Carlos Torres-Verdin. "High-order generalized extended Born approximation for electromagnetic scattering." IEEE Transactions on Antennas and propagation 54.4 (2006): 1243-1256.
