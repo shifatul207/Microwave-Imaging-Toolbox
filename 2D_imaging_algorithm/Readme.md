@@ -29,7 +29,8 @@ The main driver file is `Test_algorithms_2D.m`. Before running the code, please 
 1. First, download this repository (i.e., `2D_imaging_algorithm`) and extract the files
 2. Inside the folder, create a subfolder named `synthetic_datasets_2D`.
 3. Download the desired (if not all) directories from Kaggle which is listed above. Save the zip files inside this folder.
-4. Once unzipped, it is likely that there will be another folder inside with the same name ( `Shepplogan_xx_SNRyy` etc). You will need to remove the duplicate directory (or edit the `Test_algorithms_2D.m` to point to the files, which is not recommended)
+   
+## Once unzipped, it is likely that there will be another folder inside with the same name ( `Shepplogan_xx_SNRyy` etc). You will need to remove the duplicate directory (or edit the `Test_algorithms_2D.m` to point to the files, which is not recommended)
 
 ## After duplicate folder removal, make sure that the folders point to the datafile as follows:
 
@@ -39,8 +40,8 @@ The parent folder `2D_imaging_algorithm` may have the files distributed as shown
 
 <img width="2825" height="1589" alt="folders" src="https://github.com/user-attachments/assets/2d124937-19d4-4146-8eaa-a18e95ccd2da" />
 
-5. Open `Test_algorithms_2D.m` in Matlab. The codes were run and tested with version 2025b.
-6. There are three blocks of codes (marked as 01, 02, 03). 01 does the single frequency imaging, 02 does frequency hopping with single frequencies, and 03 does frequency hopping with a set of frequency groups.
+4. Open `Test_algorithms_2D.m` in Matlab. The codes were run and tested with version 2025b.
+5. There are three blocks of codes (marked as 01, 02, 03). 01 does the single frequency imaging, 02 does frequency hopping with single frequencies, and 03 does frequency hopping with a set of frequency groups.
 
 
 ## Comment and uncomment different blocks, and run one algorithm at a time to see the reconstrued images!
