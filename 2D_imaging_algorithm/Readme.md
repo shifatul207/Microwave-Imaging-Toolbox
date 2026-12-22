@@ -1,5 +1,3 @@
-### (Under construction)
-
 # Overview
 
 1. This repository contains the codes, the main driver files and the Kaggle link for the datasets to explore synthetic 2D microwave imaging algorithms
