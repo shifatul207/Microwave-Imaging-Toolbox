@@ -13,9 +13,6 @@ function [contrast, fields_out, params_out] = CSI2D_TM_grouped(params, fields)
 %                             F_MR the weighted L2-norm total variation,
 %                             with exact (quartic) line search      (MR-CSI)
 %     4. Passivity (Im(eps) <= 0) at every frequency.
-%   eta_S(k) = 1/sum|f_k|^2, eta_D(k) = 1/sum_p||chi.*E_inc_kp||^2 (chi of the previous
-%   iteration), so every frequency counts equally whatever its field strength.
-%   MR-CSI preconditioner: 1 ./ sum_k c_k*sum_p |E_kp|^2, c_k = eta_D(k)/sum_j eta_D(j).
 %
 %   params.f          1 x K frequencies [Hz]
 %   params.eb         1 x K complex background permittivity, one per frequency
