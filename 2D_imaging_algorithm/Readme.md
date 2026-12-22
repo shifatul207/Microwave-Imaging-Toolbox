@@ -3,7 +3,7 @@
 # Overview
 
 1. This repository contains the codes, the main driver files and the Kaggle link for the datasets to explore syntetic 2D microwave imaging algorithms
-2. The dataset consists of the Shepp-Logan phantoms illuminated at different frequencies (`f`)  with a variable number of sources (`nsrc`) to get a set of scattered electric (e-field) data
+2. The dataset consists of the Shepp-Logan phantoms illuminated at different frequencies (`f`) with a variable number of sources (n<sub>src</sub>) to get a set of to get a set of scattered electric (e-field) data
 
 # Synthetic 2D dataset (Shepp-Logan phantom, TM)
 
@@ -37,7 +37,7 @@ The parent folder `2D_imaging_algorithm` may have the files distributed as shown
 <img width="2825" height="1589" alt="folders" src="https://github.com/user-attachments/assets/2d124937-19d4-4146-8eaa-a18e95ccd2da" />
 
 5. Open `Test_algorithms_2D.m` in Matlab. The codes were run and tested with version 2025b.
-6. There are three blocks of codes (marked as 01, 02, 03). 01 does the single frequency imaging, 02 does frequency hopping with single frequencies 03 does frequency hopping with a set of freqeuncy groups.
+6. There are three blocks of codes (marked as 01, 02, 03). 01 does the single frequency imaging, 02 does frequency hopping with single frequencies, and 03 does frequency hopping with a set of freqeuncy groups.
 
 ## Comment and uncomment different blocks, and run one algorithm at a time to see the reconstrued images!
 
@@ -53,7 +53,37 @@ The parent folder `2D_imaging_algorithm` may have the files distributed as shown
 5. **Number of iterations:** Set `params.niter`. For BIM variants, this can be &le; 20; for CSI variants, it needs to be &ge; 500. CSI variants converges much slowly that BIM variants and therefore takes a bit more time.
 
 
-   
+# Dataset generation (Also compile in Kaggle)
+
+
+# Variables inside the dataset
+
+`contrast_true`: 16 &times; 80 &times; 80; are the true contrasts of the SheppLogan Phantoms at different working frequencies. 
+                  n_f=16 is the number of frequency points, N= 80 is the discretized number of pixels along x and y axes, respectively.
+`CS_true`      : n_f &times; N<sup>2</sup> &times; nsrc; are the true contrast sources/ induced currents at each point inside the imaging object. Each source has a unique contrast source.
+                  nsrc is the number of sources (`={12,16,32}`)
+`Ez_m_clean`   : n_f &times; M; is the complex-valued scattered field vector at each frequency. These are data that are not corrupted by noise
+                  The data are extracted using the multiillumination approach (when one source transmits and all other sources receive fields), and then using the reciprocity formulation,                    M = n<sub>src</sub>(n<sub>src</sub> &minus; 1)/2 unique scattered fields are extracted
+`Ez_m`   : n_f &times; M; is the complex-valued noisy scattered field vector at each frequency.
+`fields` : A structure with only one field (key)
+         `E_ref_o` : n_f &times; N<sup>2</sup> &times; n<sub>src</sub>;  is the background reference field for each sources. This is typically known as apriori through appropriate                                  simulations, and are needed to initiate several iterative imaging algorithms such as the BIM variants
+`fields` : A structure with the following keys 
+         `x_nE`    :  N<sup>2</sup> &times; 1; are the x coordinates of the reconstruction pixels.  
+         `y_nE`    :  N<sup>2</sup> &times; 1; are the y coordinates of the reconstruction pixels.  
+         `profile` :  The true dielectric distribution of the SheppLogan phantoms; this variable is auxiliary and will be removed in the later editions
+`sources`: A structure with the following keys 
+         `src_rad` : 0.125 meters; the phantoms are surrouned with a set of sources in circular assembly, and the radius of the assembly is defined by this variable. Also useful for                               masking the imaging domain (`params.masking`), which suppresses the singularity residuals from the source neighborhood.
+         `n_src`   :  n<sub>src</sub> is the number of sources.
+
+## `params` : A set of parameters that are needed for the algorithms and some variables that helped troubleshot data generation
+         
+ 
+
+                  
+
+# Example of reconstructed contrasts as images
+
+
 
 Each file holds the data at several frequencies. The variables used by the algorithms are:
 
@@ -67,3 +97,5 @@ Each file holds the data at several frequencies. The variables used by the algor
 1. TBA
 2. TBA
 3. TBA
+
+# References for supplimentary studies
