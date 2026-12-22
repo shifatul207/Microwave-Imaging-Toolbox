@@ -1,23 +1,28 @@
 ### (Under construction)
 
+# Overview
+
+1. This repository contains the codes, the main driver files and the Kaggle link for the datasets to explore syntetic 2D microwave imaging algorithms
+2. The dataset consists of the Shepp-Logan phantoms illuminated at different frequencies (`f`)  with a variable number of sources (`nsrc`) to get a set of scattered electric (e-field) data
 
 # Synthetic 2D dataset (Shepp-Logan phantom, TM)
 
-The data files for the 2D algorithms in this folder's parent are hosted on Kaggle, not on GitHub, because they are too large for a GitHub repository:
-
+The link for the data files in Kaggle is below; the dataset may be augmented with more diverse sets:
 **https://www.kaggle.com/datasets/mshifatulislam/synthetic-dataset-2d**
 
-Licence of the data: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (public domain).
+The link currently contains the following directories
 
-## Contents
-
-Each case is a folder named `Shepplogan_<number of antennas>_SNR<SNR in dB>`, holding one file, `MW_CS_shepplogan.mat`:
-
-| Folder | Antennas | SNR of the scattered-field data |
+| Directories | nsrc | SNR of the scattered-field data |
 |---|---|---|
 | `Shepplogan_12_SNR40` | 12 | 40 dB |
 | `Shepplogan_16_SNR40` | 16 | 40 dB |
 | `Shepplogan_32_SNR100` | 32 | 100 dB |
+
+
+## Contents
+
+
+
 
 Each file holds the data at several frequencies. The variables used by the algorithms are:
 
