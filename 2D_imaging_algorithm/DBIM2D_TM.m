@@ -10,6 +10,9 @@ function [contrast, fields_out, params_out] = DBIM2D_TM(params, fields)
 %        enforced as in BIM2D_TM.
 %     5. RRE after the update, as in BIM2D_TM: sum|A*dchi - r| / sum|E_s|,
 %        with dchi the update actually applied (after the passivity clip).
+%   optional params.src_idx (M x 1): transmitter of each measurement, i.e. of each row of
+%     params.rec_coord and value of E_s (from get_rec_coord with an active-receiver file);
+%     default: transmitter i with receivers j > i, i in the outer loop (reciprocity).
 
 
 c0 = 3e8;
@@ -78,11 +81,21 @@ end
 GDu = G2D(kb, hypot(ru(:,1) - x_nE.', ru(:,2) - y_nE.'), an);
 GD  = GDu(ir, :);
 
-src_idx = zeros(M,1);  c = 1;
-for i = 1:n_src
-    for j = i+1:n_src
-        src_idx(c) = i;  c = c + 1;
+% transmitter of each measurement (row of rec_coord): params.src_idx if given (the active
+% receivers of each transmitter, from get_rec_coord), else transmitter i with receivers j > i
+src_idx = getfielddef(params, 'src_idx', []);
+if isempty(src_idx)
+    src_idx = zeros(M,1);  c = 1;
+    for i = 1:n_src
+        for j = i+1:n_src
+            src_idx(c) = i;  c = c + 1;
+        end
     end
+end
+src_idx = src_idx(:);
+if numel(src_idx) ~= M || size(rec, 1) ~= M || any(src_idx < 1 | src_idx > n_src)
+    error('DBIM2D_TM:src_idx', 'numel(E_s) = %d, size(rec_coord,1) = %d and numel(src_idx) = %d must be equal, with src_idx in 1..%d', ...
+          M, size(rec, 1), numel(src_idx), n_src);
 end
 
 % absolute gamma from the homogeneous-background operator (same for any x_0)

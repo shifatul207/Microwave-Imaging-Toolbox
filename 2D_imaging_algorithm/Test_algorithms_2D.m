@@ -2,21 +2,28 @@ clc
 clear, close all
 
 %% load the dataset
-foldername= 'synthetic_datasets_2D\Shepplogan_32_SNR100'; % high fidelity images, but there are two other folders
-% foldername= 'synthetic_datasets_2D\Shepplogan_12_SNR40';
-% foldername= 'synthetic_datasets_2D\Shepplogan_16_SNR40';
+nsrc= 32; % use nsrc= 32 for high fidelity images
+foldername= ['Shepplogan_' num2str(nsrc)];
+folderloc= ['synthetic_datasets_2D\' foldername] ; 
 filename= 'MW_CS_shepplogan.mat';
-load([foldername '\' filename]);   
+load([folderloc '\' filename]);   
+
+active_Rx_file= ['active_Rx_nsrc' num2str(nsrc) '.txt'];
 
 %% define the frequency of operation (single) / the maximum hopping frequency
-
-f_idx_max= 10; %________________________________ minimum 1 maximum 16, dafault 10
-
+f_idx_max= 12; %________________________________ minimum 1 maximum 16, dafault 10
 chi_true= reshape(contrast_true(f_idx_max,:,:), [], 1);
 
 %% load the frequencies and the parameters from the dataset
-params.rec_coord= get_rec_coord(params.ant_coord); % Get the receiver coordinates
+use_active_Rx= false; %_________________________ 
+% true: the active receivers of each transmitter are read from active_Rx_file, false: reciprocity, all pairs
+if use_active_Rx
+    [params.rec_coord, params.src_idx, data_idx]= get_rec_coord(params.ant_coord, active_Rx_file);
+else
+    [params.rec_coord, params.src_idx, data_idx]= get_rec_coord(params.ant_coord); % Get the receiver coordinates
+end
 Ez_m_all= Ez_m;
+Ez_m= Ez_m_all(:, data_idx);   % the measured values of these pairs, one column per row of params.rec_coord
 f_array= params.f_array;
 
 %% Choice for algorithms
@@ -41,8 +48,8 @@ params_BIM=params;
 params_CSI=params;
 
 % __________________________________If BIM/ D/VBIM chosen, tune these_____
-params_BIM.niter=15;
-params_BIM.gamma_rel= 1e-3; % this needs to be set properly depending on the algorithm and the setup
+params_BIM.niter=10;
+params_BIM.gamma_rel= 1e-2; % this needs to be set properly depending on the algorithm and the setup
 params_BIM.forward= 'ns'; % ns| gmres | lu
 params_BIM.eba= true;
 params_BIM.n_green= 5;  % for VBIM only
@@ -130,14 +137,65 @@ if group
 end
 
 %% _____________functions_______________
-function rec_coords= get_rec_coord(ant_coord)
-%getting the receiver coordinates based on the reciprocity principle, also
+function [rec_coords, src_idx, data_idx]= get_rec_coord(ant_coord, active_Rx_file)
+%getting the receiver coordinates of each measurement, its transmitter (src_idx) and
+%its column in the stored data (data_idx). The datasets store one value per pair i < j,
+%i in the outer loop; a pair (j,i) takes the value of (i,j) by reciprocity, and if both
+%are active only the first listed is used.
+%default: reciprocity, transmitter i with receivers j > i (every stored pair), also
 %assumes multiillumination across all the examples
+%with active_Rx_file (written by define_active_Rx.m): row i lists the active receivers
+%of transmitter i
 n_src=size(ant_coord,1);
-rec_coords=[];
-for idx= 1: n_src-1
-    rec_coords= [rec_coords; ant_coord(idx+1:end,:)];
+pair_col= zeros(n_src);                 % column of pair (i,j) in the stored data
+c= 0;
+for i= 1:n_src-1
+    for j= i+1:n_src
+        c= c+1;  pair_col(i,j)= c;  pair_col(j,i)= c;
+    end
 end
+
+active_Rx= cell(n_src,1);
+if nargin < 2 || isempty(active_Rx_file)
+    for idx= 1: n_src-1
+        active_Rx{idx}= idx+1:n_src;
+    end
+else
+    fid= fopen(active_Rx_file, 'r');
+    if fid < 0
+        error('cannot open %s: run define_active_Rx.m first', active_Rx_file);
+    end
+    rows= {};
+    line= fgetl(fid);
+    while ischar(line)
+        if ~strncmp(strtrim(line), '%', 1)          % lines starting with % are comments
+            rows{end+1,1}= sscanf(line, '%d').';
+        end
+        line= fgetl(fid);
+    end
+    fclose(fid);
+    if numel(rows) ~= n_src
+        error('%s has %d rows of receivers, expected one per transmitter (%d)', active_Rx_file, numel(rows), n_src);
+    end
+    for idx= 1: n_src
+        r= rows{idx};
+        if any(r < 1 | r > n_src) || any(r == idx) || numel(unique(r)) < numel(r)
+            error('row %d of %s: the receivers must be different antennas 1..%d, other than %d', idx, active_Rx_file, n_src, idx);
+        end
+        active_Rx{idx}= r;
+    end
+end
+
+src_idx= [];  rec_idx= [];
+for idx= 1: n_src
+    src_idx= [src_idx; idx*ones(numel(active_Rx{idx}),1)];
+    rec_idx= [rec_idx; active_Rx{idx}(:)];
+end
+data_idx= pair_col(sub2ind([n_src n_src], src_idx, rec_idx));
+[~, first]= unique(data_idx, 'first');   % (i,j) and (j,i) are the same measurement: keep the first listed
+keep= sort(first);
+src_idx= src_idx(keep);  rec_idx= rec_idx(keep);  data_idx= data_idx(keep);
+rec_coords= ant_coord(rec_idx,:);
 end
 
 function [contrast_alg, fields_out, params_out] = imaging_singefreq(alg, params, fields)

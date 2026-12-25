@@ -1,19 +1,5 @@
 function [contrast, fields_out, params_out] = CSI2D_TM_grouped(params, fields)
 
-%   params.mr= true -> MR-CSI otherwise CSI
-%   One contrast chi, shared by every frequency in params.f, and contrast sources W_k per
-%   frequency. At each iteration:
-%     1. At every frequency, update W_k by one Polak-Ribiere CG step, with exact line search, on
-%          F = sum_k [ eta_S(k)*sum_p||f_kp - GD_k*W_kp||^2 + eta_D(k)*sum_p||chi.*E_kp - W_kp||^2 ],
-%          E_kp = E_inc_kp + GS_k*W_kp   (the frequencies are independent in this step).
-%     2. Update the total fields E_kp = E_inc_kp + GS_k*W_kp.
-%     3. Update chi, from all frequencies together:
-%          params.mr = false: chi = sum_k eta_D(k)*sum_p W_kp.*conj(E_kp) ./ sum_k eta_D(k)*sum_p |E_kp|^2  (CSI)
-%          params.mr = true : one preconditioned CG step on F_CSI*F_MR,
-%                             F_MR the weighted L2-norm total variation,
-%                             with exact (quartic) line search      (MR-CSI)
-%     4. Passivity (Im(eps) <= 0) at every frequency.
-%
 %   params.f          1 x K frequencies [Hz]
 %   params.eb         1 x K complex background permittivity, one per frequency
 %   params.rec_coord  M x 2 receiver of each measurement (same for every frequency), as in
@@ -23,6 +9,8 @@ function [contrast, fields_out, params_out] = CSI2D_TM_grouped(params, fields)
 %   fields.x_0        optional starting contrast (N x 1), e.g. the result of the previous group
 %   fields.W_0        optional 1 x K cell of starting contrast sources (N x n_src)
 %   For a single frequency, E_ref_o, E_s and W_0 may be passed without cells (= CSI2D_TM).
+%   params.src_idx    optional M x 1 transmitter of each row of rec_coord (from get_rec_coord
+%                     with an active-receiver file); default: i with receivers j > i, as above
 
 
 c0 = 3e8;
@@ -84,17 +72,24 @@ pad_k = pad(kp);
 px = (-(Nx-1):(Nx-1)).' * dx;
 py = (-(Ny-1):(Ny-1))   * dx;
 
-%% transmitter receiver in the reciprocity mode
+%% transmitter receiver pairs (reciprocity mode by default)
 [ru, ~, ir] = unique(rec, 'rows');
 n_rec = size(ru, 1);
-src_idx = zeros(M,1);  c = 1;
-for i = 1:n_src
-    for j = i+1:n_src
-        src_idx(c) = i;  c = c + 1;
+% transmitter of each measurement (row of rec_coord): params.src_idx if given (the active
+% receivers of each transmitter, from get_rec_coord), else transmitter i with receivers j > i
+src_idx = getfielddef(params, 'src_idx', []);
+if isempty(src_idx)
+    src_idx = zeros(M,1);  c = 1;
+    for i = 1:n_src
+        for j = i+1:n_src
+            src_idx(c) = i;  c = c + 1;
+        end
     end
 end
-if c - 1 ~= M
-    error('CSI2D_TM_grouped: size(rec_coord,1) = %d, expected n_src*(n_src-1)/2 = %d', M, c - 1);
+src_idx = src_idx(:);
+if numel(src_idx) ~= M || any(src_idx < 1 | src_idx > n_src)
+    error('CSI2D_TM_grouped:src_idx', 'size(rec_coord,1) = %d and numel(src_idx) = %d must be equal, with src_idx in 1..%d', ...
+          M, numel(src_idx), n_src);
 end
 lin_m = sub2ind([n_rec n_src], ir, src_idx);             % measurement c -> (receiver, transmitter)
 

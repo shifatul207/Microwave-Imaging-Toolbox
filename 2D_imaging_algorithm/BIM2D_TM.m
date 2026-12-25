@@ -8,7 +8,7 @@ function [contrast, fields_out, params_out] = BIM2D_TM(params, fields)
 %   For 'ns' and 'gmres', every source is warm-started from the previous iteration's field:
 %     [eba true]             P = 1./(1 + Gii*chi), Gii the self term (diagonal) of GS;
 %                            false: P = 1
-%     [state_niter_max 10]   state budget: at most this many sweeps ('ns') or Krylov vectors
+%     [state_niter_max 1]   state budget: at most this many sweeps ('ns') or Krylov vectors
 %                            ('gmres') per source per Born iteration (1 FFT product each,
 %                            plus 1 for the residual)
 %     [state_tol 1e-4]       tolderance for state equation: ||r|| / ||E_inc|| <= state_tol
@@ -25,6 +25,9 @@ function [contrast, fields_out, params_out] = BIM2D_TM(params, fields)
 %   differential contrast with respect to the initial guess x_0.
 %   params_out.state_relres: worst relative state residual over the columns, per iteration
 %   params_out.state_mv:     mean FFT products per column, per iteration (both 0 for 'lu')
+%   optional params.src_idx (M x 1): transmitter of each measurement, i.e. of each row of
+%     params.rec_coord and value of E_s (from get_rec_coord with an active-receiver file);
+%     default: transmitter i with receivers j > i, i in the outer loop (reciprocity).
 
 c0 = 3e8;
 
@@ -90,11 +93,21 @@ end
 
 GD = G2D(kb, hypot(rec(:,1) - x_nE.', rec(:,2) - y_nE.'), an);
 
-src_idx = zeros(M,1);  c = 1;
-for i = 1:n_src
-    for j = i+1:n_src
-        src_idx(c) = i;  c = c + 1;
+% transmitter of each measurement (row of rec_coord): params.src_idx if given (the active
+% receivers of each transmitter, from get_rec_coord), else transmitter i with receivers j > i
+src_idx = getfielddef(params, 'src_idx', []);
+if isempty(src_idx)
+    src_idx = zeros(M,1);  c = 1;
+    for i = 1:n_src
+        for j = i+1:n_src
+            src_idx(c) = i;  c = c + 1;
+        end
     end
+end
+src_idx = src_idx(:);
+if numel(src_idx) ~= M || size(rec, 1) ~= M || any(src_idx < 1 | src_idx > n_src)
+    error('BIM2D_TM:src_idx', 'numel(E_s) = %d, size(rec_coord,1) = %d and numel(src_idx) = %d must be equal, with src_idx in 1..%d', ...
+          M, size(rec, 1), numel(src_idx), n_src);
 end
 
 %% starting field for 'ns' and 'gmres': E_inc, or the field of x_0 solved by GMRES

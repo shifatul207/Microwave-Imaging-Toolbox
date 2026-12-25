@@ -11,6 +11,8 @@ function [contrast, fields_out, params_out] = DBIM2D_TM_grouped(params, fields)
 %   fields.E_s        1 x K cell: E_s{k}     = measured scattered field (M values) 
 %   fields.x_0        optional starting contrast (N x 1), e.g. the result of the previous group
 %   For a single frequency, E_ref_o and E_s may be passed without cells, which is DBIM2D_TM.
+%   params.src_idx    optional M x 1 transmitter of each row of rec_coord (from get_rec_coord
+%                     with an active-receiver file); default: i with receivers j > i, as above
 %
 %   Forward solvers:
 %     ['lu']     exact: dense GS_k, LU solve on the cells where chi ~= 0,
@@ -70,15 +72,24 @@ if any(x_0(masking) ~= 0)
     x_0(masking) = 0;
 end
 
-%% measurement pairs (reciprocity): transmitter i, receiver j > i, as in BIM2D_TM
+%% measurement pairs: params.src_idx, or by default (reciprocity) transmitter i, receiver j > i, as in BIM2D_TM
 n_src = size(E_inc_all{1}, 2);
 M     = size(rec, 1);
-assert(M == n_src*(n_src-1)/2, 'rec_coord must have n_src*(n_src-1)/2 rows');
-src_idx = zeros(M,1);  c = 1;
-for i = 1:n_src
-    for j = i+1:n_src
-        src_idx(c) = i;  c = c + 1;
+% transmitter of each measurement (row of rec_coord): params.src_idx if given (the active
+% receivers of each transmitter, from get_rec_coord), else transmitter i with receivers j > i
+src_idx = getfielddef(params, 'src_idx', []);
+if isempty(src_idx)
+    src_idx = zeros(M,1);  c = 1;
+    for i = 1:n_src
+        for j = i+1:n_src
+            src_idx(c) = i;  c = c + 1;
+        end
     end
+end
+src_idx = src_idx(:);
+if numel(src_idx) ~= M || any(src_idx < 1 | src_idx > n_src)
+    error('DBIM2D_TM_grouped:src_idx', 'size(rec_coord,1) = %d and numel(src_idx) = %d must be equal, with src_idx in 1..%d', ...
+          M, numel(src_idx), n_src);
 end
 [rec_u, ~, rec_idx] = unique(rec, 'rows');                    % distinct receiver positions
 rec_idx = rec_idx(:);

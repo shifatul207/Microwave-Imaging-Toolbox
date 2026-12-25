@@ -11,6 +11,9 @@ function [contrast, fields_out, params_out] = CSI2D_TM(params, fields)
 %          params.mr = true : one preconditioned CG step on F_CSI*F_MR,
 %                             F_MR the weighted L2-norm total variation,
 %                             with exact (quartic) line search      (MR-CSI)
+%   optional params.src_idx (M x 1): transmitter of each measurement, i.e. of each row of
+%     params.rec_coord and value of E_s (from get_rec_coord with an active-receiver file);
+%     default: transmitter i with receivers j > i, i in the outer loop (reciprocity).
 
 
 c0 = 3e8;
@@ -79,16 +82,22 @@ Gii = -G2D(kb, 0, an);                        % self term = diagonal of GS
 GDu = -G2D(kb, hypot(ru(:,1) - x_nE(kp).', ru(:,2) - y_nE(kp).'), an);   % n_rec x nk
 GD  = GDu(ir, :);                                                         % M x nk
 
-%% transmitter receiver in the reciprocity mode
-src_idx = zeros(M,1);  c = 1;
-for i = 1:n_src
-    for j = i+1:n_src
-        src_idx(c) = i;  c = c + 1;
+%% transmitter receiver pairs (reciprocity mode by default)
+% transmitter of each measurement (row of rec_coord): params.src_idx if given (the active
+% receivers of each transmitter, from get_rec_coord), else transmitter i with receivers j > i
+src_idx = getfielddef(params, 'src_idx', []);
+if isempty(src_idx)
+    src_idx = zeros(M,1);  c = 1;
+    for i = 1:n_src
+        for j = i+1:n_src
+            src_idx(c) = i;  c = c + 1;
+        end
     end
 end
-if c - 1 ~= M || size(rec, 1) ~= M
-    error('CSI2D_TM: numel(E_s) = %d and size(rec_coord,1) = %d, expected n_src*(n_src-1)/2 = %d', ...
-          M, size(rec, 1), c - 1);
+src_idx = src_idx(:);
+if numel(src_idx) ~= M || size(rec, 1) ~= M || any(src_idx < 1 | src_idx > n_src)
+    error('CSI2D_TM:src_idx', 'numel(E_s) = %d, size(rec_coord,1) = %d and numel(src_idx) = %d must be equal, with src_idx in 1..%d', ...
+          M, size(rec, 1), numel(src_idx), n_src);
 end
 n_rec = size(GDu, 1);
 lin_m = sub2ind([n_rec n_src], ir, src_idx);             % measurement c -> (receiver, transmitter)
