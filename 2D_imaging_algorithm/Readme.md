@@ -48,6 +48,10 @@ The parent folder `2D_imaging_algorithm` may have the files distributed as shown
 2. **Choice of modes**: There are three modes a) `singlefreq`, b) `hopping`, c) `group`. Set true to activate each mode
 3. Play around!
 
+# Use source-receiver activation.
+
+The default version of the code 
+
 
 # Controlling different variables
 
