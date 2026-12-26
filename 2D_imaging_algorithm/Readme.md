@@ -50,11 +50,13 @@ The parent folder `2D_imaging_algorithm` may have the files distributed as shown
 
 # Use source-receiver activation.
 
- `use_active_Rx= true/false` defines the number of active source and receivers. The default is `false`, which the multiillumination approach with reciprocity is applied. i.e., only one source acts as a transmitter and all other sources act as receivers. If  `use_active_Rx= true`, then run the follow code
+ `use_active_Rx= true/false` defines the number of active source and receivers. The default is `false`, which the multiillumination approach with reciprocity is applied. i.e., only one source acts as a transmitter and all other sources act as receivers. The reciprocity relation discards all receivers with indices j<=i, i is the active source indes.
+ 
+ If  `use_active_Rx= true`, then only the active receivers for each source will be used for imaging. To do that, run the following code first before running the main driver file.
  
  `define_active_Rx(n_src)`
 
- The code can be used to activate a set of receivers. Typically, receivers at the source neighborhood do not bear much information while increasing the data space. Once the above code is ran, at text file with names `active_Rx_nsrc<nsrc>.txt` will be generated, which is called in the main driver file.
+ The code can be used to activate a set of receivers. Typically, receivers at the source neighborhood do not bear much information while increasing the data space. Once the above code is ran, a text file with names `active_Rx_nsrc<nsrc>.txt` will be generated, which is called in the main driver file.
 
 
 # Controlling different variables
