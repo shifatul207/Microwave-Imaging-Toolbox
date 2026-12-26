@@ -33,7 +33,7 @@ The main driver file is `Test_algorithms_2D.m`. Before running the code, please 
 
 ## Make sure that that unzipped files not have have duplicate folders inside. Specifically, make sure that the folders point to the datafile as follows:
 
-### 2D_imaging_algorithm\synthetic_datasets_2D\Shepplogan_xx_SNRyy\MW_CS_shepplogan.mat
+### 2D_imaging_algorithm\synthetic_datasets_2D\Shepplogan_xx\MW_CS_shepplogan.mat
 
 The parent folder `2D_imaging_algorithm` may have the files distributed as shown below
 
@@ -110,7 +110,7 @@ Some of the variables are not needed and will be removed in next versions. The t
 
 # Example of reconstructed contrasts as images
 
-Below are some examples of different images under different algorithms. `Shepplogan_32_SNR100` has been used as the dataset as it has the highest number of data, highest SNR and the inverse problem is best defined.
+Below are some examples of different images under different algorithms. `Shepplogan_32` has been used as the dataset as it has the highest number of data, highest SNR and the inverse problem is best defined.
 
 <img width="3116" height="1427" alt="images" src="https://github.com/user-attachments/assets/788622f7-182b-460b-8866-c9c690baaa36" />
 
