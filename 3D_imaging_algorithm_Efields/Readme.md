@@ -3,7 +3,7 @@
 2.  The dataset (Uploaded in Kaggle) consists of the Shepp-Logan phantoms illuminated at different frequencies (`f`) with a variable number of sources (n<sub>src</sub>) to get a set of scattered electric (e-field) data
 
 
-## The BIM variants (BIUM, DBIM, and VBIM) have been uploaded as well as the CSI/MRCSI
+## The BIM variants (BIM, DBIM, and VBIM) have been uploaded as well as the CSI/MRCSI
 The algorithms are structurally similar, except the 2D scalar Green's function dyadic is replaced with the 3D vectorial Green's funciton dyadics
 
 ## Synthetic 3D SheppLogan Dataset 
