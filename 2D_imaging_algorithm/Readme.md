@@ -50,7 +50,7 @@ The parent folder `2D_imaging_algorithm` may have the files distributed as shown
 
 # Use source-receiver activation.
 
- `use_active_Rx= true/false` defines the number of active source and receivers. The default is `false`, which the multiillumination approach with reciprocity is applied. i.e., only one source acts as a transmitter and all other sources act as receivers. The reciprocity relation discards all receivers with indices j<=i, i is the active source indes.
+ `use_active_Rx= true/false` defines the number of active source and receivers. The default is `false`, which the multiillumination approach with reciprocity applied. i.e., only one source acts as a transmitter and all other sources act as receivers. The reciprocity relation discards all receivers with indices j<=i, i is the active source index.
  
  If  `use_active_Rx= true`, then only the active receivers for each source will be used for imaging. To do that, run the following code first before running the main driver file.
  
@@ -68,7 +68,7 @@ The parent folder `2D_imaging_algorithm` may have the files distributed as shown
    - `ns` performs a one step Neumann series expansion using FFT-based matrix multiplication. This is the cheapest inexact solution, but also the most inaccurate. The algorithm blows up at higher frequencies (>700 MHz etc)
    - `gmres` performs the gmres algorithm, which can be made both exact or inexact by choosing a small/large number of Krylov vectors ( defined by `params.state_niter_max`). The inexact solution is the fastest, somewhat better than `ns`, the exact solution is the most accurate, but becomes linearly expensive in computation.
 3. **Preconditioning:** When the forward solver is ns or gmres, the inexact solution can be further refined with a cheap preconditioning step using the extended Born approximation (eba). `params.eba= true` enables the eba. Both ns and gmres converge somewhat better in the presence of eba preconditioning, allowing for a faster algorithmic solution for the BIM variants.
-4. **Regularization:** For the BIM variants, change `params_BIM.gamma_rel= 1e-3 / params_CSI.niter`. For CSI variants, they may be set to zero. A high regularization will result in fast, smooth, convergent solution with less accurate images. A low regularization will result in sharp, accurate images at the risk of oscillatory convergence behaviour, probably even diverging
+4. **Regularization:** For the BIM variants, change `params_BIM.gamma_rel= 1e-3 / params_CSI.gamma_rel (=0)`. For CSI variants, they may be set to zero. A high regularization will result in fast, smooth, convergent solution with less accurate images. A low regularization will result in sharp, accurate images at the risk of oscillatory convergence behaviour, probably even diverging
 5. **Number of iterations:** Set `params_BIM.niter/ params_CSI.niter`. For BIM variants, this can be &le; 20; for CSI variants, it needs to be &ge; 500. CSI variants converges much slowly that BIM variants and therefore takes a bit more time.
 
 
