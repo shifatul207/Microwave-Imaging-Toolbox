@@ -15,10 +15,12 @@ The link contains the following directories, and will be populated with diverse 
 
 |Directory name | nsrc | n<sub>h</sub> |  n<sub>v</sub> | pol (xyz)| 
 |---|---|---|---|---|
-| `shepplogan_3D_nsrc60` | 60  | 12 | 5| 111 | (This is the default directory to test for the imaging algrorithms, has large number of data and high SNR)
+| `shepplogan_3D_nsrc60` | 60  | 12 | 5| 111 | 
 | `TBA` |   |  | |  |
 | `TBA` |   |  | |  |
 ...
+
+( Please use `shepplogan_3D_nsrc60` is the default datasets to test for the imaging algrorithms, it has large number of data and high SNR)
 
 Here 
 
@@ -58,7 +60,7 @@ The main file `testing_algorithms_3D.m` and all algorithms should be inside the 
    - `ns` performs a one step Neumann series expansion using FFT-based matrix multiplication. This is the cheapest inexact solution, but also the most inaccurate. The algorithm blows up at higher frequencies (>700 MHz etc)
    - `gmres` performs the gmres algorithm, which can be made both exact or inexact by choosing a small/large number of Krylov vectors ( defined by `params.state_niter_max`). 
 3. **Preconditioning:** When the forward solver is ns or gmres, the inexact solution can be further refined with a cheap preconditioning step using the extended Born approximation (eba). `params.eba= true` enables the eba. Both ns and gmres converge somewhat better in the presence of eba preconditioning, allowing for a faster algorithmic solution for the BIM variants.
-4. **Regularization:** For the BIM variants, change `params_BIM.gamma_rel= 1e-2 / params_CSI.gamma_rel = 1e-2`. For CSI variants, they may be set to zero. A high regularization will result in fast, smooth, convergent solution with less accurate images. A low regularization will result in sharp, accurate images at the risk of oscillatory convergence behaviour, probably even diverging
+4. **Regularization:** For the BIM variants, change `params_BIM.gamma_rel= 1e-2 / params_CSI.gamma_rel = 1e-4`. For CSI variants, they may be set to zero. A high regularization will result in fast, smooth, convergent solution with less accurate images. A low regularization will result in sharp, accurate images at the risk of oscillatory convergence behaviour, probably even diverging
 5. **Number of iterations:** Set `params_BIM.niter/ params_CSI.niter`. For BIM variants, this can be &le; 20; for CSI variants, it needs to be &ge; 500. CSI variants converges much slowly that BIM variants and therefore takes a bit more time.
 
 # Use source-receiver activation.
@@ -96,7 +98,7 @@ For visualization of volumetric images, the main file can show the slices, as we
 - `f`      : is the working frequency
 - `eb`     : is the complex dielectric constant of the background medium. Needed to construct the green's functions
 - `[Nx,Ny,Nz]`  : =[N<sub>x</sub>,N<sub>y</sub>,N<sub>z</sub>], is the discretized grid for the inverse problem
-- `masking`     : A masking tensor to suppress the source neighborhood singularity, assuming there is no contrast in the masking region
+- `masking`     : A masking vector to suppress undesirable regions for imaging (i.e., source neighborhood) , assuming there is no contrast in the masking region
 - `geom`        : An internal structure with the following keys: <br>
   -  `x,y,z`  : N &times; 1 are the x,y and z coordinates of the center of each cubic voxel
   -  `an`     : Richmod's radius to construct the Green's functions.
@@ -105,7 +107,7 @@ For visualization of volumetric images, the main file can show the slices, as we
 ## fields: 
 A structure with the following keys
 - `E_ref_o`: 3N &times; nsrc; is the background reference field for each source, at the working frequency with the background reference. Column i correspond to the E-fields from source i. The three polarization are stacked vertically in the form [Ex; Ey; Ez], so the column length is 3N
-- `E_s`    : 3M &times; 1 is the noise added copy of `Ez_m_clean`
+- `E_s`    : 3M &times; 1 is the noise added copy of `E_s_clean`
 
 ## ant
 - `ant_coord`  : nsrc &times; 3 Coordinate of the antennas
