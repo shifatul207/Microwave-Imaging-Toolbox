@@ -67,7 +67,7 @@ The main file `testing_algorithms_3D.m` and all algorithms should be inside the 
  
  If  `use_active_Rx= true`, then only the active receivers for each source will be used for imaging. To do that, run the following code first before running the main driver file.
  
- **`define_active_Rx3D(nsrc)`**
+ **`define_active_Rx3D` or define_active_Rx3D( n<sub>h</sub>, n<sub>v</sub>)**
 
 The code can be used to activate a set of receivers. Typically, receivers at the source neighborhood do not bear much information while increasing the data space. Once the above code is ran, a text file with names `active_Rx_nsrc<nsrc>.txt` will be generated, which is called in the main driver file.
 
