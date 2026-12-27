@@ -114,8 +114,8 @@ A structure with the following keys
 - `pol`        : polarization normalized ‖pol‖<sub>2</sub> = 1
 - `pairs`      : Active transmitter-receiver pairs under reciprocal assumption, in the order of `E_s`
 - `ant_rad`    : =0.12m, is the radius of the sphere on which the antennas reside
-- `n_ring`     : = n_<sub>h<\sub>, is the number of antennas in each ring
-- `z_rings`    : 1 &times;  n_<sub>v<\sub>, contains the vertical coordinates of the rings.  
+- `n_ring`     : = n_<sub>h</sub>, is the number of antennas in each ring
+- `z_rings`    : 1 &times;  n_<sub>v</sub>, contains the vertical coordinates of the rings.  
 
 ## Other variables
 -  `ell`       : A structure to define the coordinates, major, minor axes and the rotation of the SheppLogan objects
