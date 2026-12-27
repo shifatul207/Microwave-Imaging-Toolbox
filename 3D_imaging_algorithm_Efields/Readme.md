@@ -120,6 +120,9 @@ A structure with the following keys
 -  `SNR_used`  : Applied noise in SNR (dB)
 -  `epsc`      : 1 &times; 6 array, containing the complex dielectric constant of each object at that given frequency
 
+## Example of a reconstructed image
+
+<img width="760" height="353" alt="VBIM_hopping_f1200MHz_zslices" src="https://github.com/user-attachments/assets/73641ecc-7c9b-47e8-94e3-d73c51b6e684" />
 
 
 
