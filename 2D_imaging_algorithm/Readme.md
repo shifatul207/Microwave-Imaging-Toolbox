@@ -15,9 +15,9 @@ The link currently contains the following directories
 
 | Directories | nsrc | SNR of the scattered-field data |
 |---|---|---|
-| `Shepplogan_12` | 12 sources | 40 dB SNR |
-| `Shepplogan_16` | 16 sources| 40 dB SNR|
-| `Shepplogan_32` | 32 sources| 100 dB SNR|
+| `Shepplogan_12` | 12  | 40 dB|
+| `Shepplogan_16` | 16 | 40 dB|
+| `Shepplogan_32` | 32 | 100 dB|
 
 Inside each directory, there is only one file with filename `MW_CS_shepplogan.mat` which contains the dataset for imaging
 
