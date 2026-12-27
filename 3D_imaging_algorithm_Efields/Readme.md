@@ -58,7 +58,7 @@ The main file `testing_algorithms_3D.m` and all algorithms should be inside the 
    - `ns` performs a one step Neumann series expansion using FFT-based matrix multiplication. This is the cheapest inexact solution, but also the most inaccurate. The algorithm blows up at higher frequencies (>700 MHz etc)
    - `gmres` performs the gmres algorithm, which can be made both exact or inexact by choosing a small/large number of Krylov vectors ( defined by `params.state_niter_max`). 
 3. **Preconditioning:** When the forward solver is ns or gmres, the inexact solution can be further refined with a cheap preconditioning step using the extended Born approximation (eba). `params.eba= true` enables the eba. Both ns and gmres converge somewhat better in the presence of eba preconditioning, allowing for a faster algorithmic solution for the BIM variants.
-4. **Regularization:** For the BIM variants, change `params_BIM.gamma_rel= 1e-3 / params_CSI.gamma_rel (=0)`. For CSI variants, they may be set to zero. A high regularization will result in fast, smooth, convergent solution with less accurate images. A low regularization will result in sharp, accurate images at the risk of oscillatory convergence behaviour, probably even diverging
+4. **Regularization:** For the BIM variants, change `params_BIM.gamma_rel= 1e-2 / params_CSI.gamma_rel = 1e-2`. For CSI variants, they may be set to zero. A high regularization will result in fast, smooth, convergent solution with less accurate images. A low regularization will result in sharp, accurate images at the risk of oscillatory convergence behaviour, probably even diverging
 5. **Number of iterations:** Set `params_BIM.niter/ params_CSI.niter`. For BIM variants, this can be &le; 20; for CSI variants, it needs to be &ge; 500. CSI variants converges much slowly that BIM variants and therefore takes a bit more time.
 
 # Use source-receiver activation.
@@ -78,21 +78,25 @@ For visualization of volumetric images, the main file can show the slices, as we
 - `make_gif= True/False` will save the resultant gif file for future visualization
 - `ix,iy,iz=[],[],[]` are the volumetric slices for visualization. The default is the central slices along x, y and z axes.
 
+# File format:
+   MatV7.3, needs to use hdf5 in python to load.
+
 # Important variables and strucutures inside the dataset
 
 - `DIM_XY`  : =0.25, is the dimension of the imaging domain along the xy plane
 - `DIM_Z`   : =0.2 is the imaging dimension along the xz/yz planes.
 - `N_fwd`   : [128,128,102] is the number of discretized voxels for the forward solver. Scaled accordingly to the dimensions to create cubic cells.
-- `N_inv`   : [N<sub>x</sub>,N<sub>y</sub>,N<sub>z</sub>], N<sub>i<\sub> is the discrete grid size along the axis i.
+- `N_inv`   : [N<sub>x</sub>,N<sub>y</sub>,N<sub>z</sub>], N<sub>i</sub> is the discrete grid size along the axis i.
   
-- `contrast_true`: N &times; 1; N= N<sub>x</sub>,N<sub>y</sub>,N<sub>z</sub> are the flattened true contrasts of the SheppLogan Phantoms at different working frequencies.
-- `Ez_m_clean`: 3M &times; 1; is the complex-valued scattered field vector at each frequency. These are data that are not corrupted by noise<br>
+- `contrast_true`: N &times; 1; N= N<sub>x</sub> N<sub>y</sub> N<sub>z</sub> are the flattened true contrasts of the SheppLogan Phantoms at different working frequencies.
+- `E_s_clean`: 3M &times; 1; is the complex-valued scattered field vector at each frequency. These are data that are not corrupted by noise<br>
   The data are extracted using the multiillumination approach (when one source transmits and all other sources receive fields), and then using the reciprocity formulation, M = n<sub>src</sub>(n<sub>src</sub> &minus; 1)/2 unique scattered fields are extracted. 
 
 ## params
 - `f`      : is the working frequency
 - `eb`     : is the complex dielectric constant of the background medium. Needed to construct the green's functions
 - `[Nx,Ny,Nz]`  : =[N<sub>x</sub>,N<sub>y</sub>,N<sub>z</sub>], is the discretized grid for the inverse problem
+- `masking`     : A masking tensor to suppress the source neighborhood singularity, assuming there is no contrast in the masking region
 - `geom`        : An internal structure with the following keys: <br>
   -  `x,y,z`  : N &times; 1 are the x,y and z coordinates of the center of each cubic voxel
   -  `an`     : Richmod's radius to construct the Green's functions.
@@ -101,13 +105,13 @@ For visualization of volumetric images, the main file can show the slices, as we
 ## fields: 
 A structure with the following keys
 - `E_ref_o`: 3N &times; nsrc; is the background reference field for each source, at the working frequency with the background reference. Column i correspond to the E-fields from source i. The three polarization are stacked vertically in the form [Ex; Ey; Ez], so the column length is 3N
-- `E_s`    : 3N &times; nsrc is the noise added copy of `Ez_m_clean`
+- `E_s`    : 3M &times; 1 is the noise added copy of `Ez_m_clean`
 
 ## ant
 - `ant_coord`  : nsrc &times; 3 Coordinate of the antennas
 - `pol`        : polarization normalized ‖pol‖<sub>2</sub> = 1
-- `pairs`      : Active transmitter-receiver pairs under reciprocal assumption
-- `ant_rad`    : =0.12m, is the radius of the spherical rings along each row
+- `pairs`      : Active transmitter-receiver pairs under reciprocal assumption, in the order of `E_s`
+- `ant_rad`    : =0.12m, is the radius of the sphere on which the antennas reside
 - `n_ring`     : = n_<sub>h<\sub>, is the number of antennas in each ring
 - `z_rings`    : 1 &times;  n_<sub>v<\sub>, contains the vertical coordinates of the rings.  
 
