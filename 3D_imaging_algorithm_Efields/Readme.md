@@ -15,7 +15,7 @@ The link contains the following directories, and will be populated with diverse 
 
 |Directory name | nsrc | n<sub>h</sub> |  n<sub>v</sub> | pol (xyz)| 
 |---|---|---|---|---|
-| `shepplogan_3D_nsrc60` | 60  | 12 | 5| 111 |
+| `shepplogan_3D_nsrc60` | 60  | 12 | 5| 111 | (This is the default directory to test for the imaging algrorithms, has large number of data and high SNR)
 | `TBA` |   |  | |  |
 | `TBA` |   |  | |  |
 ...
