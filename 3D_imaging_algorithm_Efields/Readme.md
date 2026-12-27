@@ -27,13 +27,13 @@ Here
 
 # How to run the imaging algorithm
 
-**It is recommeded that the 2D imaging algorithm piplelines are tested first before using the 3D imaging codes. Furthermore, the algorithms solve full-volumetric problems with exponentiall large number of unknowns. The working device may need more than 8GB of RAM, with possible aid from GPU to boost computational time.**
+**It is recommeded that the 2D imaging algorithm piplelines are tested first before using the 3D imaging codes. Furthermore, the algorithms solve full-volumetric problems with exponentiall large number of unknowns. The working device may need more than 8GB of RAM. The codes are built to run on CPU, future versions may consider parallel thread or GPU acceleration**
 
 The main driver file is `testing_algorithms_3D.m`. Before running the code, please follow the instructions below to set up the working environment:
 
 1. Download this repository (i.e., `3D_imaging_algorithm_Efields`) and extract the files
 2. Inside the folder, create a subfolder named `synthetic_datasets_3D`.
-3. Download the desired (if not all) directories from Kaggle using the above link. Save the zip files inside this folder.
+3. Download the desired (if not all) directories from Kaggle using the above link. Save the unzip the files inside this folder.
 
 The directory containing the datafiles may look something like this:
 
