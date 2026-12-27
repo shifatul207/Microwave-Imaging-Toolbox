@@ -37,9 +37,9 @@ The main driver file is `testing_algorithms_3D.m`. Before running the code, plea
 
 The directory containing the datafiles may look something like this:
 
-`...\3D_imaging_algorithm\synthetic_datasets_3D\shepplogan_3D_nsrc60\MW_shepplogan3D_fxxxxMHz_SNRyydB_polppp.mat`
+`...\3D_imaging_algorithm_Efields\synthetic_datasets_3D\shepplogan_3D_nsrc60\MW_shepplogan3D_fxxxxMHz_SNRyydB_polppp.mat`
 
-The main file `testing_algorithms_3D.m` and all algorithms should be inside the folder `...\3D_imaging_algorithm`
+The main file `testing_algorithms_3D.m` and all algorithms should be inside the folder `...\3D_imaging_algorithm_Efields`
 
 4. Run the main file. The uploaded codes are tested with MATLAB 2025b
 
