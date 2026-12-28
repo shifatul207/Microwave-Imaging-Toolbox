@@ -124,6 +124,8 @@ A structure with the following keys
 
 ## Example of a reconstructed image
 
+<img width="760" height="353" alt="CSI_f600MHz_zslices" src="https://github.com/user-attachments/assets/8c09d4af-d303-4a4e-8d90-a6ac7ca9bce3" />
+
 <img width="760" height="353" alt="VBIM_hopping_f1200MHz_zslices" src="https://github.com/user-attachments/assets/73641ecc-7c9b-47e8-94e3-d73c51b6e684" />
 
 
