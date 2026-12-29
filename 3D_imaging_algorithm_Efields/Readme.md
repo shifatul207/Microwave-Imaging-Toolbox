@@ -16,7 +16,7 @@ The link contains the following directories, and will be populated with diverse 
 |Directory name | nsrc | n<sub>h</sub> |  n<sub>v</sub> | pol (xyz)| 
 |---|---|---|---|---|
 | `shepplogan_3D_nsrc60` | 60  | 12 | 5| 111 | 
-| `TBA` |   |  | |  |
+| `shepplogan_3D_nsrc40` | 40  | 8  | 5 | 001 |
 | `TBA` |   |  | |  |
 ...
 
